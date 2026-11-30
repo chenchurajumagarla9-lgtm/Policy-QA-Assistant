@@ -1,4 +1,3 @@
-
 # Internal Policy Q&A Assistant
 
 POLICIES = {
@@ -10,26 +9,43 @@ FALLBACK = "Sorry, I couldn't find an answer in the available policies."
 
 
 def answer_policy_question(question):
+
+    # Convert question into lowercase words
     question = question.lower()
+    words = set(question.split())
 
-    # Select the relevant policy
-    if any(word in question for word in [
-        "roster", "roster change", "coordinator"
-    ]):
-        policy_id = "P01"
+    # Check for relevant P01 keywords
+    p01_match = (
+        ("roster" in words and "change" in words)
+        or ("roster" in words and "approve" in words)
+        or ("coordinator" in words and "roster" in words)
+    )
 
-    elif any(word in question for word in [
-        "incident", "incident register", "record an incident"
-    ]):
-        policy_id = "P02"
+    # Check for relevant P02 keywords
+    p02_match = (
+        ("incident" in words and "record" in words)
+        or ("incident" in words and "register" in words)
+        or ("incident" in words and "shift" in words)
+    )
 
-    else:
+    # Identify matching policies
+    matching_policies = []
+
+    if p01_match:
+        matching_policies.append("P01")
+
+    if p02_match:
+        matching_policies.append("P02")
+
+    # Return fallback if no policy or multiple policies match
+    if len(matching_policies) != 1:
         return {
             "answer": FALLBACK,
             "source_ids": []
         }
 
-    # Generate a deterministic answer from selected policy text
+    # Retrieve the relevant policy
+    policy_id = matching_policies[0]
     policy_text = POLICIES[policy_id]
 
     return {
@@ -38,16 +54,19 @@ def answer_policy_question(question):
     }
 
 
-# Test the three required questions
+# Test the questions
 if __name__ == "__main__":
 
     questions = [
         "Who approves a roster change?",
         "When should I record an incident?",
-        "How much can staff claim for travel?"
+        "How much can staff claim for travel?",
+        "Is the coordinator involved in an incident?",
+        "Tell me about the roster"
     ]
 
     for question in questions:
+
         result = answer_policy_question(question)
 
         print("\nQuestion:", question)
